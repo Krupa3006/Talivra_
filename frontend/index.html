@@ -5,12 +5,317 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Talivra — AI Career Agent</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
-    <div id="app">
-        <h1>Talivra</h1>
-        <p>AI Career Agent — Coming Soon</p>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="logo-icon">✦</span>
+                <span>Talivra</span>
+            </div>
+            <div class="nav-actions">
+                <a href="#" class="btn-login" onclick="showSection('login')">Login</a>
+                <a href="#" class="btn-register" onclick="showSection('register')">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-container">
+            <h1 class="hero-title">YOUR AI CAREER AGENT</h1>
+            <p class="hero-subtitle">
+                Your AI-powered career automation platform.<br>
+                Upload your CV, AI finds jobs, tailors your resume, tracks everything.
+            </p>
+            <a href="#" class="btn-hero" onclick="showSection('dashboard')">
+                <span>Get Started</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- Stats Strip -->
+    <section class="stats-strip">
+        <div class="stats-row">
+            <div class="stat-block">
+                <span class="stat-num">95%</span>
+                <span class="stat-label">Match Accuracy</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-block">
+                <span class="stat-num">3.2 days</span>
+                <span class="stat-label">Avg Response Time</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-block">
+                <span class="stat-num">500+</span>
+                <span class="stat-label">Jobs Tracked</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="features">
+        <div class="features-container">
+            <h2 class="section-heading">Intelligent career automation at your fingertips.</h2>
+            <p class="section-sub">Automate your resume, job applications, and career growth with AI-powered tools.</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    </div>
+                    <h3>AI Resume Tailoring</h3>
+                    <p>Automatically customize your resume for each job application with AI-powered content optimization.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    </div>
+                    <h3>Smart Job Matching</h3>
+                    <p>AI scans multiple job boards to find positions that perfectly match your skills and experience.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon-wrap">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    </div>
+                    <h3>Application Tracking</h3>
+                    <p>Track every application from submission to offer with intelligent status updates.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Steps -->
+    <section class="steps">
+        <div class="steps-container">
+            <h2 class="section-heading">Land Your Dream Job in 3 Simple Steps</h2>
+            <div class="steps-grid">
+                <div class="step-card">
+                    <div class="step-badge">1</div>
+                    <h3>Upload Your CV</h3>
+                    <p>Drop your resume and let AI extract your skills, experience, and qualifications instantly.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-badge">2</div>
+                    <h3>AI Finds Jobs</h3>
+                    <p>Our AI searches multiple job boards and finds positions that match your profile.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-badge">3</div>
+                    <h3>Apply & Track</h3>
+                    <p>Get tailored resumes and cover letters. Track your applications in one dashboard.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="testimonials-container">
+            <h2 class="section-heading">What Our Users Say</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p>"Talivra helped me land 3 interviews in my first week. The resume tailoring feature is a game-changer."</p>
+                    <div class="testimonial-meta">
+                        <div class="avatar">A</div>
+                        <div><strong>Alex M.</strong><br><span>Data Scientist</span></div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p>"I was applying to 50 jobs a week manually. Now Talivra does it for me and I get better results."</p>
+                    <div class="testimonial-meta">
+                        <div class="avatar">S</div>
+                        <div><strong>Sarah K.</strong><br><span>ML Engineer</span></div>
+                    </div>
+                </div>
+                <div class="testimonial-card">
+                    <p>"The cover letter generator alone is worth it. Every letter feels personal and targeted."</p>
+                    <div class="testimonial-meta">
+                        <div class="avatar">J</div>
+                        <div><strong>James L.</strong><br><span>Software Engineer</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta">
+        <div class="cta-container">
+            <h2>Ready to Transform Your Job Search?</h2>
+            <p>Join thousands of professionals who've automated their career growth with AI.</p>
+            <a href="#" class="btn-cta" onclick="showSection('dashboard')">Start Now — It's Free</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-brand"><span class="logo-icon">✦</span> Talivra</div>
+            <p class="footer-tagline">Your AI-powered career agent. Smarter applications, faster results.</p>
+            <div class="footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Contact</a>
+            </div>
+            <p class="footer-copy">© 2026 Talivra. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Modals -->
+    <div id="login-modal" class="modal hidden">
+        <div class="modal-box">
+            <span class="modal-x" onclick="hideModals()">×</span>
+            <h2>Welcome Back</h2>
+            <p class="modal-desc">Log in to your Talivra account</p>
+            <form onsubmit="handleLogin(event)">
+                <input type="email" placeholder="Email" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit" class="btn-primary">Login</button>
+            </form>
+            <p class="modal-footer">Don't have an account? <a href="#" onclick="showSection('register')">Register</a></p>
+        </div>
     </div>
+
+    <div id="register-modal" class="modal hidden">
+        <div class="modal-box">
+            <span class="modal-x" onclick="hideModals()">×</span>
+            <h2>Create Account</h2>
+            <p class="modal-desc">Start your AI-powered job search</p>
+            <form onsubmit="handleRegister(event)">
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+            <p class="modal-footer">Already have an account? <a href="#" onclick="showSection('login')">Login</a></p>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard hidden">
+        <nav class="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <span class="logo-icon">✦</span>
+                    <span>Talivra</span>
+                </div>
+                <div class="nav-tabs">
+                    <button class="tab-btn active" onclick="switchTab('overview', this)">Overview</button>
+                    <button class="tab-btn" onclick="switchTab('upload', this)">Upload CV</button>
+                    <button class="tab-btn" onclick="switchTab('jobs', this)">Job Search</button>
+                    <button class="tab-btn" onclick="switchTab('tracker', this)">Tracker</button>
+                    <button class="tab-btn" onclick="switchTab('tailor', this)">Tailor Resume</button>
+                </div>
+                <a href="#" class="btn-login" onclick="hideDashboard()">← Home</a>
+            </div>
+        </nav>
+
+        <div class="dash-content">
+            <!-- Overview -->
+            <div id="tab-overview" class="tab-panel active">
+                <h2>Dashboard Overview</h2>
+                <div class="dash-stats">
+                    <div class="dash-stat-card"><span class="dash-stat-num" id="stat-cvs">0</span><span>CVs Uploaded</span></div>
+                    <div class="dash-stat-card"><span class="dash-stat-num" id="stat-total">0</span><span>Jobs Tracked</span></div>
+                    <div class="dash-stat-card"><span class="dash-stat-num" id="stat-applied">0</span><span>Applied</span></div>
+                    <div class="dash-stat-card"><span class="dash-stat-num" id="stat-interviewing">0</span><span>Interviewing</span></div>
+                    <div class="dash-stat-card"><span class="dash-stat-num" id="stat-offered">0</span><span>Offered</span></div>
+                </div>
+                <h3 class="dash-sub">Your CVs</h3>
+                <div id="cv-list" class="cv-list">
+                    <p class="empty">No CVs uploaded yet. <a href="#" onclick="switchTab('upload', this)">Upload one →</a></p>
+                </div>
+            </div>
+
+            <!-- Upload -->
+            <div id="tab-upload" class="tab-panel">
+                <h2>Upload Your CV</h2>
+                <p class="panel-desc">Upload your resume and let AI extract your skills, experience, and qualifications.</p>
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-big-icon">📄</div>
+                    <p>Drag & drop your CV here</p>
+                    <span class="upload-hint">or click to browse (PDF, DOCX, TXT)</span>
+                    <input type="file" id="file-input" accept=".pdf,.docx,.txt" style="display:none" onchange="handleUpload(this)">
+                </div>
+                <div id="upload-result" class="upload-result hidden">
+                    <h3>✅ CV Parsed Successfully</h3>
+                    <div id="parsed-data"></div>
+                </div>
+            </div>
+
+            <!-- Jobs -->
+            <div id="tab-jobs" class="tab-panel">
+                <h2>Job Search</h2>
+                <p class="panel-desc">Search across multiple job boards with AI-powered matching.</p>
+                <div class="search-bar">
+                    <input type="text" id="search-query" placeholder="e.g., data science, python, machine learning" value="data science">
+                    <select id="search-source">
+                        <option value="all">All Sources</option>
+                        <option value="hn">Hacker News</option>
+                        <option value="remoteok">RemoteOK</option>
+                        <option value="weworkremotely">We Work Remotely</option>
+                    </select>
+                    <button class="btn-primary" onclick="searchJobs()">🔍 Search</button>
+                </div>
+                <div id="search-results" class="job-results">
+                    <p class="empty">Enter a query and search for jobs.</p>
+                </div>
+            </div>
+
+            <!-- Tracker -->
+            <div id="tab-tracker" class="tab-panel">
+                <h2>Job Tracker</h2>
+                <p class="panel-desc">Track all your applications in one place.</p>
+                <div class="tracker-filters">
+                    <button class="filter-btn active" onclick="filterJobs(null, this)">All</button>
+                    <button class="filter-btn" onclick="filterJobs('saved', this)">Saved</button>
+                    <button class="filter-btn" onclick="filterJobs('applied', this)">Applied</button>
+                    <button class="filter-btn" onclick="filterJobs('interviewing', this)">Interviewing</button>
+                    <button class="filter-btn" onclick="filterJobs('offered', this)">Offered</button>
+                    <button class="filter-btn" onclick="filterJobs('rejected', this)">Rejected</button>
+                </div>
+                <div id="tracker-list" class="tracker-list">
+                    <p class="empty">No jobs tracked yet. <a href="#" onclick="switchTab('jobs', this)">Search for jobs →</a></p>
+                </div>
+            </div>
+
+            <!-- Tailor -->
+            <div id="tab-tailor" class="tab-panel">
+                <h2>Tailor Your Resume</h2>
+                <p class="panel-desc">Paste a job description and AI will rewrite your resume to match it perfectly.</p>
+                <div class="tailor-form">
+                    <div class="form-group">
+                        <label>Select CV</label>
+                        <select id="tailor-cv-select"><option value="">Upload a CV first</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Job Description</label>
+                        <textarea id="tailor-jd" rows="8" placeholder="Paste the job description here..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Company Name (optional)</label>
+                        <input type="text" id="tailor-company" placeholder="e.g., Google">
+                    </div>
+                    <div class="tailor-btns">
+                        <button class="btn-primary" onclick="tailorResume()">✍️ Tailor Resume</button>
+                        <button class="btn-outline" onclick="generateCoverLetter()">📝 Generate Cover Letter</button>
+                    </div>
+                </div>
+                <div id="tailor-result" class="tailor-result hidden">
+                    <h3>Result</h3>
+                    <div id="tailor-output" class="tailor-output"></div>
+                    <button class="btn-outline" onclick="copyResult()">📋 Copy to Clipboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="app.js"></script>
 </body>
 </html>

@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from config import settings
 from database import init_db, get_db
 from api import register_routes
+from services.background_scheduler import start_scheduler, stop_scheduler
 
 
 # ──────────────────────────────────────────────────────────────
@@ -62,13 +63,16 @@ app.add_middleware(
 
 @app.on_event("startup")
 async def startup_event():
-    """Initialize database on startup"""
+    """Initialize database and background jobs on startup"""
     logger.info(f"Starting {settings.APP_NAME} v{settings.APP_VERSION}")
     try:
         init_db()
         logger.info("✓ Database initialized")
+
+        # Start background scheduler for 3-hour job scan cycle
+        start_scheduler()
     except Exception as e:
-        logger.error(f"✗ Database initialization failed: {e}")
+        logger.error(f"✗ Startup failed: {e}")
         raise
 
 
@@ -76,6 +80,7 @@ async def startup_event():
 async def shutdown_event():
     """Cleanup on shutdown"""
     logger.info(f"Shutting down {settings.APP_NAME}")
+    stop_scheduler()
 
 
 # ──────────────────────────────────────────────────────────────

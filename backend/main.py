@@ -1,178 +1,193 @@
-import os
-import uuid
-import shutil
-from pathlib import Path
-from fastapi import FastAPI, UploadFile, File, HTTPException, Query
+"""
+Talivra — AI Career Agent
+Main FastAPI application setup
+"""
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from dotenv import load_dotenv
+from fastapi.responses import JSONResponse
+import logging
+import os
+import sys
 
-load_dotenv()
+# Add backend directory to path
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from database import db
-from ai import ai_service
-from jobs import job_scraper
+from config import settings
+from database import init_db, get_db
+from api import register_routes
+from services.background_scheduler import start_scheduler, stop_scheduler
 
-app = FastAPI(title="Talivra — AI Career Agent", version="1.0.0")
 
+# ──────────────────────────────────────────────────────────────
+# LOGGING SETUP
+# ──────────────────────────────────────────────────────────────
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+
+
+# ──────────────────────────────────────────────────────────────
+# FASTAPI APP
+# ──────────────────────────────────────────────────────────────
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    description="AI-powered job search and application copilot",
+)
+
+# Register all API routes
+register_routes(app)
+
+
+# ──────────────────────────────────────────────────────────────
+# MIDDLEWARE
+# ──────────────────────────────────────────────────────────────
+
+# CORS configuration - allow frontend access
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["*"],  # In production, specify exact origins
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-UPLOAD_DIR = Path(__file__).parent.parent / "uploads"
-UPLOAD_DIR.mkdir(exist_ok=True)
 
-FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
+# ──────────────────────────────────────────────────────────────
+# STARTUP & SHUTDOWN
+# ──────────────────────────────────────────────────────────────
+
+@app.on_event("startup")
+async def startup_event():
+    """Initialize database and background jobs on startup"""
+    logger.info(f"Starting {settings.APP_NAME} v{settings.APP_VERSION}")
+    try:
+        init_db()
+        logger.info("✓ Database initialized")
+
+        # Start background scheduler for 3-hour job scan cycle
+        start_scheduler()
+    except Exception as e:
+        logger.error(f"✗ Startup failed: {e}")
+        raise
 
 
-# ─── Health Check ───
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Cleanup on shutdown"""
+    logger.info(f"Shutting down {settings.APP_NAME}")
+    stop_scheduler()
+
+
+# ──────────────────────────────────────────────────────────────
+# HEALTH CHECK
+# ──────────────────────────────────────────────────────────────
+
 @app.get("/api/health")
-async def health():
-    return {"status": "ok", "app": "Talivra"}
-
-
-# ─── Upload CV ───
-@app.post("/api/upload")
-async def upload_cv(file: UploadFile = File(...)):
-    if not file.filename.endswith(('.pdf', '.docx', '.txt')):
-        raise HTTPException(400, "Only PDF, DOCX, and TXT files allowed")
-
-    file_id = str(uuid.uuid4())[:8]
-    ext = Path(file.filename).suffix
-    save_name = f"{file_id}{ext}"
-    save_path = UPLOAD_DIR / save_name
-
-    with open(save_path, "wb") as f:
-        shutil.copyfileobj(file.file, f)
-
-    # Parse CV with AI
-    parsed = await ai_service.parse_cv(str(save_path), file.filename)
-
-    # Save to DB
-    cv_id = db.save_cv(file.filename, str(save_path), parsed)
-
+async def health_check():
+    """Health check endpoint"""
     return {
-        "cv_id": cv_id,
-        "filename": file.filename,
-        "parsed": parsed
+        "status": "ok",
+        "app": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+        "debug": settings.DEBUG
     }
 
 
-# ─── Get All CVs ───
-@app.get("/api/cvs")
-async def list_cvs():
-    return db.get_all_cvs()
+# ──────────────────────────────────────────────────────────────
+# ERROR HANDLERS
+# ──────────────────────────────────────────────────────────────
+
+@app.exception_handler(HTTPException)
+async def http_exception_handler(request, exc):
+    """Handle HTTP exceptions"""
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": exc.detail}
+    )
 
 
-# ─── Get Single CV ───
-@app.get("/api/cvs/{cv_id}")
-async def get_cv(cv_id: int):
-    cv = db.get_cv(cv_id)
-    if not cv:
-        raise HTTPException(404, "CV not found")
-    return cv
+@app.exception_handler(Exception)
+async def general_exception_handler(request, exc):
+    """Handle general exceptions"""
+    logger.error(f"Unhandled exception: {exc}")
+    return JSONResponse(
+        status_code=500,
+        content={"error": "Internal server error"}
+    )
 
 
-# ─── Search Jobs ───
-@app.get("/api/jobs/search")
-async def search_jobs(
-    query: str = Query("data science", description="Search query"),
-    source: str = Query("all", description="Source: all, hn, remoteok, weworkremotely")
-):
-    jobs = await job_scraper.search(query, source)
-    return {"query": query, "count": len(jobs), "jobs": jobs}
+# ──────────────────────────────────────────────────────────────
+# API ROUTES (TO BE IMPLEMENTED)
+# ──────────────────────────────────────────────────────────────
+
+# Auth routes (Phase 1)
+# - POST /api/auth/register
+# - POST /api/auth/login
+# - POST /api/auth/logout
+# - GET /api/auth/me
+
+# Profile routes (Phase 1)
+# - GET /api/profile
+# - PUT /api/profile
+# - GET /api/profile/preferences
+# - PUT /api/profile/preferences
+
+# Resume routes (Phase 1)
+# - POST /api/resumes (upload + parse)
+# - GET /api/resumes (list)
+# - GET /api/resumes/{id}
+# - PUT /api/resumes/{id}/primary
+# - DELETE /api/resumes/{id}
+
+# Job routes (Phase 2)
+# - GET /api/jobs/search
+# - GET /api/jobs/trending
+# - GET /api/jobs/{id}
+
+# Match routes (Phase 3)
+# - GET /api/matches (pending queue)
+# - GET /api/matches/{id}
+# - POST /api/matches/{id}/approve
+# - POST /api/matches/{id}/skip
+
+# Application routes (Phase 4)
+# - GET /api/applications
+# - GET /api/applications/{id}
+# - POST /api/applications/{id}/status
+# - GET /api/applications/{id}/history
 
 
-# ─── Get Tracked Jobs ───
-@app.get("/api/jobs")
-async def list_jobs(status: str = Query(None)):
-    return db.get_jobs(status=status)
-
-
-# ─── Save Job ───
-@app.post("/api/jobs")
-async def save_job(job: dict):
-    job_id = db.save_job(job)
-    return {"job_id": job_id, "message": "Job saved"}
-
-
-# ─── Update Job Status ───
-@app.put("/api/jobs/{job_id}/status")
-async def update_job_status(job_id: int, body: dict):
-    status = body.get("status")
-    if status not in ["saved", "applied", "interviewing", "rejected", "offered"]:
-        raise HTTPException(400, "Invalid status")
-    db.update_job_status(job_id, status)
-    return {"message": "Status updated"}
-
-
-# ─── Delete Job ───
-@app.delete("/api/jobs/{job_id}")
-async def delete_job(job_id: int):
-    db.delete_job(job_id)
-    return {"message": "Job deleted"}
-
-
-# ─── Tailor Resume ───
-@app.post("/api/tailor")
-async def tailor_resume(body: dict):
-    cv_id = body.get("cv_id")
-    job_desc = body.get("job_description", "")
-
-    if not cv_id or not job_desc:
-        raise HTTPException(400, "cv_id and job_description required")
-
-    cv = db.get_cv(cv_id)
-    if not cv:
-        raise HTTPException(404, "CV not found")
-
-    tailored = await ai_service.tailor_resume(cv["parsed"], job_desc)
-    return {"tailored_resume": tailored}
-
-
-# ─── Generate Cover Letter ───
-@app.post("/api/cover-letter")
-async def generate_cover_letter(body: dict):
-    cv_id = body.get("cv_id")
-    job_desc = body.get("job_description", "")
-    company = body.get("company", "the company")
-
-    if not cv_id or not job_desc:
-        raise HTTPException(400, "cv_id and job_description required")
-
-    cv = db.get_cv(cv_id)
-    if not cv:
-        raise HTTPException(404, "CV not found")
-
-    letter = await ai_service.generate_cover_letter(cv["parsed"], job_desc, company)
-    return {"cover_letter": letter}
-
-
-# ─── Stats ───
-@app.get("/api/stats")
-async def get_stats():
-    return db.get_stats()
-
-
-# ─── Serve Frontend ───
-app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
-
+# ──────────────────────────────────────────────────────────────
+# ROOT ENDPOINT
+# ──────────────────────────────────────────────────────────────
 
 @app.get("/")
-async def serve_index():
-    return FileResponse(str(FRONTEND_DIR / "index.html"))
+async def root():
+    """Root endpoint"""
+    return {
+        "app": settings.APP_NAME,
+        "version": settings.APP_VERSION,
+        "docs": "/docs",
+        "health": "/api/health"
+    }
 
+
+# ──────────────────────────────────────────────────────────────
+# RUN APP
+# ──────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     import uvicorn
+    
     uvicorn.run(
         "main:app",
-        host=os.getenv("APP_HOST", "0.0.0.0"),
-        port=int(os.getenv("APP_PORT", 8000)),
-        reload=os.getenv("DEBUG", "True").lower() == "true"
+        host=settings.APP_HOST,
+        port=settings.APP_PORT,
+        reload=settings.DEBUG,
+        log_level="info"
     )
